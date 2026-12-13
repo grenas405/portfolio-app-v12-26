@@ -1,0 +1,127 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getCopy, localizedPath, type Locale } from '@i18n/index';
+import { legalDocs, type LegalSlug } from '@data/legal';
+
+interface Props {
+  locale: Locale;
+  slug: LegalSlug;
+}
+
+const { locale, slug } = Astro.props;
+const copy = getCopy(locale);
+const doc = legalDocs[locale][slug];
+const canonicalPath = localizedPath(`/${slug}/`, locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${doc.title} — ${copy.meta.siteName}`}
+  description={doc.description}
+  canonicalPath={canonicalPath}
+>
+  <article class="section legal-page">
+    <div class="container legal-container">
+      <a class="back-link" href={localizedPath('/', locale)}>← {copy.legalUi.backHome}</a>
+
+      <header class="legal-head">
+        <p class="eyebrow">{copy.legalUi.eyebrow}</p>
+        <h1>{doc.title}</h1>
+        <p class="legal-updated">
+          {copy.legalUi.lastUpdatedPrefix} {doc.updated}
+        </p>
+        {doc.courtesyNote && <p class="legal-note">{doc.courtesyNote}</p>}
+      </header>
+
+      <p class="legal-intro">{doc.intro}</p>
+
+      <div class="legal-sections">
+        {doc.sections.map((sec) => (
+          <section class="legal-block">
+            <h2>{sec.heading}</h2>
+            {sec.paragraphs?.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+            {sec.bullets && (
+              <ul>
+                {sec.bullets.map((bullet) => (
+                  <li>{bullet}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-container {
+    max-width: 48rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .legal-head {
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .legal-updated {
+    margin-top: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .legal-note {
+    margin-top: 0.55rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+  }
+
+  .legal-intro {
+    margin-top: 1.5rem;
+    font-size: 1.02rem;
+    color: var(--ink-primary);
+  }
+
+  .legal-sections {
+    margin-top: 2rem;
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .legal-block h2 {
+    font-size: 1.3rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .legal-block p {
+    color: var(--ink-secondary);
+    margin-bottom: 0.6rem;
+  }
+
+  .legal-block ul {
+    padding-left: 1.35rem;
+    display: grid;
+    gap: 0.45rem;
+    color: var(--ink-secondary);
+  }
+</style>

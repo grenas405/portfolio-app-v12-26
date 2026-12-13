@@ -1,0 +1,152 @@
+---
+import { getCopy, type Locale } from '@i18n/index';
+import { serviceTiers } from '@data/services';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+---
+
+<section class="section section--subtle" id="pricing">
+  <div class="container">
+    <header class="section__head">
+      <p class="eyebrow">{copy.pricing.eyebrow}</p>
+      <h2>{copy.pricing.title}</h2>
+      <p class="lead">{copy.pricing.lead}</p>
+    </header>
+
+    <div class="pricing-grid">
+      {serviceTiers.map((tier) => (
+        <article class:list={['card price-card', { 'price-card--featured': tier.featured }]}>
+          <span class:list={['tag', { 'tag--trust': !tier.featured }]}>{tier.badge[locale]}</span>
+          <h3>{tier.title[locale]}</h3>
+          <p class="price-figure">{tier.priceRange[locale]}</p>
+          <p class="price-note">{tier.priceNote[locale]}</p>
+
+          <ul class="price-features">
+            {tier.features[locale].map((feat) => (
+              <li>
+                <span class="check" aria-hidden="true">✓</span>
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
+
+          <a
+            class:list={['btn btn--block', tier.featured ? 'btn--primary' : 'btn--secondary']}
+            href="#contact"
+            data-select-project-type={tier.projectTypeValue}
+          >
+            {copy.pricing.cardCta}
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div class="nonprofit-callout">
+      <div>
+        <span class="tag tag--success">{copy.pricing.nonprofitBadge}</span>
+        <h3>{copy.pricing.nonprofitTitle}</h3>
+        <p>{copy.pricing.nonprofitText}</p>
+      </div>
+      <a
+        class="btn btn--dark"
+        href="#contact"
+        data-select-project-type="nonprofit"
+      >
+        {copy.nav.cta}
+      </a>
+    </div>
+
+    <p class="hosting-note">{copy.pricing.hostingNote}</p>
+  </div>
+</section>
+
+<style>
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.35rem;
+  }
+
+  .price-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .price-card--featured {
+    border: 2px solid var(--accent);
+    box-shadow: var(--shadow-md);
+  }
+
+  .price-figure {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-top: 0.2rem;
+  }
+
+  .price-note {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .price-features {
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+    margin-block: 0.85rem 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    flex: 1;
+  }
+
+  .price-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .check {
+    color: var(--accent);
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .nonprofit-callout {
+    margin-top: 1.65rem;
+    padding: 1.5rem 1.65rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .nonprofit-callout h3 {
+    margin-top: 0.55rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .nonprofit-callout p {
+    font-size: 0.93rem;
+    color: var(--ink-secondary);
+    max-width: 60ch;
+  }
+
+  .hosting-note {
+    margin-top: 1.15rem;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+</style>

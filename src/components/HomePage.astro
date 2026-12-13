@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Hero from '@components/Hero.astro';
+import AudienceTracks from '@components/AudienceTracks.astro';
+import ServicesLadder from '@components/ServicesLadder.astro';
+import WorkShowcase from '@components/WorkShowcase.astro';
+import LiveSystemDemo from '@components/LiveSystemDemo.astro';
+import ProcessAndTrust from '@components/ProcessAndTrust.astro';
+import PackagesOffer from '@components/PackagesOffer.astro';
+import ContactSection from '@components/ContactSection.astro';
+import { localizedPath, type Locale } from '@i18n/index';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout locale={locale} canonicalPath={localizedPath('/', locale)}>
+  <Hero locale={locale} />
+  <AudienceTracks locale={locale} />
+  <ServicesLadder locale={locale} />
+  <WorkShowcase locale={locale} />
+  <LiveSystemDemo locale={locale} />
+  <ProcessAndTrust locale={locale} />
+  <PackagesOffer locale={locale} />
+  <ContactSection locale={locale} />
+</BaseLayout>

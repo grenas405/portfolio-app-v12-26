@@ -1,0 +1,185 @@
+---
+import { getCopy, type Locale } from '@i18n/index';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+---
+
+<section class="section" id="process">
+  <div class="container">
+    <header class="section__head">
+      <p class="eyebrow">{copy.process.eyebrow}</p>
+      <h2>{copy.process.title}</h2>
+      <p class="lead">{copy.process.lead}</p>
+    </header>
+
+    <ol class="steps-grid">
+      {copy.process.steps.map((step) => (
+        <li class="card step-card">
+          <span class="step-num">{step.num}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="trust-grid">
+      {copy.process.trustCards.map((item) => (
+        <div class="trust-card">
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </div>
+      ))}
+    </div>
+
+    <details class="tech-drawer">
+      <summary class="tech-summary">
+        <span>{copy.process.techSummary}</span>
+        <span class="tech-chevron" aria-hidden="true">+</span>
+      </summary>
+      <div class="tech-content">
+        <p class="tech-intro">{copy.process.techIntro}</p>
+        <ul class="tech-grid">
+          {copy.process.techItems.map((tech) => (
+            <li class="tech-item">
+              <strong>{tech.name}</strong>
+              <span>{tech.desc}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+  .steps-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .step-card {
+    display: grid;
+    gap: 0.65rem;
+    align-content: start;
+  }
+
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    width: fit-content;
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-xs);
+  }
+
+  .step-card p {
+    font-size: 0.93rem;
+    color: var(--ink-secondary);
+  }
+
+  .trust-grid {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .trust-card h3 {
+    font-size: 1rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .trust-card p {
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .tech-drawer {
+    margin-top: 1.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    overflow: hidden;
+  }
+
+  .tech-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.05rem 1.35rem;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink-primary);
+    list-style: none;
+  }
+
+  .tech-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tech-chevron {
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    color: var(--accent);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .tech-drawer[open] .tech-chevron {
+    transform: rotate(45deg);
+  }
+
+  .tech-content {
+    padding: 0 1.35rem 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .tech-intro {
+    margin-top: 1rem;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+
+  .tech-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+
+  .tech-item {
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-page);
+    border: 1px solid var(--border);
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .tech-item strong {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    color: var(--ink-primary);
+  }
+
+  .tech-item span {
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
+  }
+</style>

@@ -1,0 +1,334 @@
+---
+import { getCopy, type Locale } from '@i18n/index';
+import { projects } from '@data/projects';
+import { assertSafeHref } from '@lib/safeUrl';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+---
+
+<section class="section section--subtle" id="work">
+  <div class="container">
+    <header class="section__head">
+      <p class="eyebrow">{copy.work.eyebrow}</p>
+      <h2>{copy.work.title}</h2>
+      <p class="lead">{copy.work.lead}</p>
+    </header>
+
+    <div class="work-grid">
+      {projects.map((project) => (
+        <article class="card work-card">
+          <div class="work-preview">
+            <img
+              src={project.cardImage}
+              alt={project.name}
+              width="480"
+              height="891"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <div class="work-body">
+            <span class="tag tag--trust">{project.category[locale]}</span>
+            <h3>{project.name}</h3>
+            <p class="work-domain">{project.domain}</p>
+            <p class="work-summary">{project.summary[locale]}</p>
+
+            <ul class="deliverables" aria-label={copy.work.builtLabel}>
+              {project.deliverables[locale].map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+
+            <div class="work-actions">
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm"
+                data-open-case={`case-${project.id}`}
+              >
+                {copy.work.readCase}
+              </button>
+              <a
+                class="btn btn--primary btn--sm"
+                href={assertSafeHref(project.url)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {copy.work.visitLive} ↗
+              </a>
+            </div>
+          </div>
+
+          <dialog class="case-modal" id={`case-${project.id}`} aria-labelledby={`case-title-${project.id}`}>
+            <div class="case-modal__inner">
+              <div class="case-modal__head">
+                <div>
+                  <span class="tag tag--trust">{project.category[locale]}</span>
+                  <h3 id={`case-title-${project.id}`}>{project.name}</h3>
+                  <p class="work-domain">{project.domain}</p>
+                </div>
+                <button
+                  type="button"
+                  class="modal-close"
+                  data-close-case
+                  aria-label={copy.work.closeModal}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div class="case-modal__body">
+                <div class="case-block">
+                  <h4>{copy.work.problemLabel}</h4>
+                  <p>{project.problem[locale]}</p>
+                </div>
+
+                <div class="case-block">
+                  <h4>{copy.work.builtLabel}</h4>
+                  <ul class="deliverables">
+                    {project.deliverables[locale].map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="case-block">
+                  <h4>{copy.work.resultLabel}</h4>
+                  <p>{project.outcome[locale]}</p>
+                </div>
+
+                <div class="case-spotlight">
+                  <strong>{copy.work.quotePlaceholderLabel}</strong>
+                  <p>{project.spotlightNote[locale]}</p>
+                </div>
+              </div>
+
+              <div class="case-modal__foot">
+                <a
+                  class="btn btn--primary"
+                  href={assertSafeHref(project.url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {copy.work.visitLive} ↗
+                </a>
+                <button type="button" class="btn btn--secondary" data-close-case>
+                  {copy.work.closeModal}
+                </button>
+              </div>
+            </div>
+          </dialog>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  function initCaseStudyModals(): void {
+    document.querySelectorAll<HTMLButtonElement>('[data-open-case]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const dialogId = trigger.dataset.openCase;
+        if (!dialogId) return;
+        const dialog = document.getElementById(dialogId);
+        if (dialog instanceof HTMLDialogElement) {
+          dialog.showModal();
+        }
+      });
+    });
+
+    document.querySelectorAll<HTMLDialogElement>('dialog.case-modal').forEach((dialog) => {
+      dialog.querySelectorAll<HTMLButtonElement>('[data-close-case]').forEach((closeBtn) => {
+        closeBtn.addEventListener('click', () => dialog.close());
+      });
+
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+          dialog.close();
+        }
+      });
+    });
+  }
+
+  initCaseStudyModals();
+</script>
+
+<style>
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .work-card {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .work-preview {
+    background: var(--bg-subtle);
+    padding: 1.25rem 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: center;
+    height: 235px;
+    overflow: hidden;
+  }
+
+  .work-preview img {
+    width: 195px;
+    height: auto;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 16px 16px 0 0;
+    border: 4px solid var(--ink-primary);
+    border-bottom: 0;
+    box-shadow: var(--shadow-md);
+  }
+
+  .work-body {
+    padding: 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    flex: 1;
+  }
+
+  .work-domain {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .work-summary {
+    font-size: 0.93rem;
+    color: var(--ink-secondary);
+  }
+
+  .deliverables {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+  }
+
+  .deliverables li {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+    border: 1px solid var(--border);
+  }
+
+  .work-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  /* Native dialog modal */
+  .case-modal {
+    border: 0;
+    padding: 0;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    max-width: 580px;
+    width: calc(100% - 2rem);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .case-modal::backdrop {
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(4px);
+  }
+
+  .case-modal__inner {
+    padding: 1.6rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .case-modal__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .case-modal__head h3 {
+    margin-top: 0.55rem;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+  }
+
+  .modal-close {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-page);
+    cursor: pointer;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+
+  .case-modal__body {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .case-block h4 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .case-block p {
+    font-size: 0.95rem;
+    color: var(--ink-secondary);
+  }
+
+  .case-spotlight {
+    padding: 0.95rem 1.05rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+  }
+
+  .case-spotlight strong {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.2rem;
+  }
+
+  .case-spotlight p {
+    font-size: 0.9rem;
+    color: var(--ink-primary);
+  }
+
+  .case-modal__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+  }
+</style>

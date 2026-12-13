@@ -1,0 +1,234 @@
+---
+import { getCopy, type Locale } from '@i18n/index';
+import { audienceTracks } from '@data/services';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+---
+
+<section class="section section--subtle" id="audience">
+  <div class="container">
+    <header class="section__head">
+      <p class="eyebrow">{copy.audience.eyebrow}</p>
+      <h2>{copy.audience.title}</h2>
+      <p class="lead">{copy.audience.lead}</p>
+    </header>
+
+    <div class="audience-shell" data-audience-tabs>
+      <div class="tab-bar" role="tablist" aria-label={copy.audience.eyebrow}>
+        {audienceTracks.map((track, index) => {
+          const label =
+            track.id === 'business' ? copy.audience.tabs.business : copy.audience.tabs.nonprofit;
+          return (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${track.id}`}
+              aria-controls={`panel-${track.id}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              class:list={['tab-btn', { 'is-active': index === 0 }]}
+              data-tab-target={track.id}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      {audienceTracks.map((track, index) => (
+        <div
+          role="tabpanel"
+          id={`panel-${track.id}`}
+          aria-labelledby={`tab-${track.id}`}
+          class="track-panel card"
+          data-tab-panel={track.id}
+          hidden={index !== 0}
+        >
+          <div class="track-header">
+            <h3>{track.headline[locale]}</h3>
+            <p class="track-intro">{track.intro[locale]}</p>
+            <div class="track-chips">
+              {track.examples[locale].map((ex) => (
+                <span class="tag tag--trust">{ex}</span>
+              ))}
+            </div>
+          </div>
+
+          <ul class="track-grid">
+            {track.bullets[locale].map((item) => (
+              <li class="track-item">
+                <span class="track-check" aria-hidden="true">✓</span>
+                <div>
+                  <strong>{item.title}</strong>
+                  <p>{item.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div class="track-footer">
+            <a
+              class="btn btn--secondary"
+              href="#contact"
+              data-select-project-type={track.id === 'nonprofit' ? 'nonprofit' : 'api-webapp'}
+            >
+              {copy.audience.cta} →
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  function initAudienceTabs(): void {
+    const shell = document.querySelector<HTMLElement>('[data-audience-tabs]');
+    if (!shell) return;
+
+    const tabs = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-tab-target]'));
+    const panels = Array.from(shell.querySelectorAll<HTMLElement>('[data-tab-panel]'));
+
+    const activate = (targetId: string): void => {
+      tabs.forEach((tab) => {
+        const isMatch = tab.dataset.tabTarget === targetId;
+        tab.setAttribute('aria-selected', String(isMatch));
+        tab.tabIndex = isMatch ? 0 : -1;
+        tab.classList.toggle('is-active', isMatch);
+      });
+
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.tabPanel !== targetId;
+      });
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.tabTarget) activate(tab.dataset.tabTarget);
+      });
+
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        const delta = event.key === 'ArrowRight' ? 1 : -1;
+        const nextTab = tabs[(idx + delta + tabs.length) % tabs.length];
+        if (nextTab?.dataset.tabTarget) {
+          activate(nextTab.dataset.tabTarget);
+          nextTab.focus();
+        }
+      });
+    });
+  }
+
+  initAudienceTabs();
+</script>
+
+<style>
+  .tab-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.35rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 1.35rem;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    padding: 0.65rem 1.15rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .tab-btn.is-active {
+    background: var(--ink-primary);
+    color: #ffffff;
+  }
+
+  .track-panel {
+    display: grid;
+    gap: 1.75rem;
+    padding: clamp(1.5rem, 3vw, 2.35rem);
+  }
+
+  .track-panel[hidden] {
+    display: none;
+  }
+
+  .track-header h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+    max-width: 44ch;
+  }
+
+  .track-intro {
+    margin-top: 0.65rem;
+    color: var(--ink-secondary);
+    max-width: 66ch;
+  }
+
+  .track-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.05rem;
+  }
+
+  .track-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.15rem 1.5rem;
+  }
+
+  .track-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .track-check {
+    display: grid;
+    place-items: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .track-item strong {
+    display: block;
+    font-size: 0.97rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .track-item p {
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+  }
+
+  .track-footer {
+    padding-top: 0.5rem;
+  }
+</style>

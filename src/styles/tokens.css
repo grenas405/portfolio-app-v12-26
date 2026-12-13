@@ -1,0 +1,67 @@
+/* Design tokens for pedromdominguez.dev
+ * Warm, high-trust editorial light palette for OKC local businesses & nonprofits.
+ */
+
+:root {
+  /* Surfaces */
+  --bg-page: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3efe8;
+  --bg-dark: #111827;
+  --bg-dark-card: #1b2436;
+  --bg-dark-elevated: #232f46;
+
+  /* Ink / Text */
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --ink-on-dark: #f8fafc;
+  --ink-on-dark-muted: #cbd5e1;
+
+  /* Brand & semantic accents */
+  --accent: #c2591a;
+  --accent-hover: #a14611;
+  --accent-soft: #fff1e6;
+  --accent-border: #f3d0b8;
+
+  --trust: #1d4ed8;
+  --trust-soft: #eff6ff;
+  --trust-border: #bfdbfe;
+
+  --success: #15803d;
+  --success-soft: #dcfce7;
+
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+
+  /* Borders & elevation */
+  --border: #e7e2d9;
+  --border-strong: #d4cdc0;
+  --border-dark: rgba(255, 255, 255, 0.12);
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 24px 54px rgba(15, 23, 42, 0.14);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  /* Spacing & radii */
+  --container-max: 1160px;
+  --gutter: clamp(1.1rem, 3vw, 2rem);
+  --section-pad: clamp(3.5rem, 7vw, 5.75rem);
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+}

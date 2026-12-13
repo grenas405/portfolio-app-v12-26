@@ -1,0 +1,313 @@
+---
+import { alternateLocalePath, getCopy, localizedPath, type Locale } from '@i18n/index';
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+}
+
+const { locale, pathname } = Astro.props;
+const copy = getCopy(locale);
+
+const homeHref = localizedPath('/', locale);
+const enHref = alternateLocalePath(pathname, 'en');
+const esHref = alternateLocalePath(pathname, 'es');
+
+const navItems = [
+  { href: `${homeHref}#audience`, label: copy.nav.who },
+  { href: `${homeHref}#services`, label: copy.nav.services },
+  { href: `${homeHref}#work`, label: copy.nav.work },
+  { href: `${homeHref}#demo`, label: copy.nav.demo },
+  { href: `${homeHref}#pricing`, label: copy.nav.pricing },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={homeHref} aria-label={copy.a11y.homeAria}>
+      <span class="brand__mark" aria-hidden="true">PMD</span>
+      <span class="brand__text">
+        <span class="brand__name">{copy.meta.siteName}</span>
+        <span class="brand__tag">{copy.nav.brandTag}</span>
+      </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label={copy.a11y.navAria}>
+      {navItems.map((item) => (
+        <a class="nav-link" href={item.href}>{item.label}</a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label={copy.a11y.langAria}>
+        <a
+          class:list={['lang-switch__link', { 'is-active': locale === 'en' }]}
+          href={enHref}
+          hreflang="en"
+          aria-current={locale === 'en' ? 'page' : undefined}
+        >
+          EN
+        </a>
+        <a
+          class:list={['lang-switch__link', { 'is-active': locale === 'es' }]}
+          href={esHref}
+          hreflang="es-MX"
+          aria-current={locale === 'es' ? 'page' : undefined}
+        >
+          Español
+        </a>
+      </div>
+
+      <a class="btn btn--primary btn--sm header-cta" href={`${homeHref}#contact`}>
+        {copy.nav.cta}
+      </a>
+
+      <button
+        type="button"
+        class="menu-btn"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label={copy.a11y.menuOpen}
+        data-label-open={copy.a11y.menuOpen}
+        data-label-close={copy.a11y.menuClose}
+      >
+        <span class="menu-btn__bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobile-nav" hidden>
+    <div class="container mobile-drawer__inner">
+      <nav class="mobile-nav" aria-label={copy.a11y.navAria}>
+        {navItems.map((item) => (
+          <a class="mobile-nav__link" href={item.href} data-mobile-link>
+            {item.label}
+          </a>
+        ))}
+        <a class="mobile-nav__link" href={`${homeHref}#contact`} data-mobile-link>
+          {copy.nav.contact}
+        </a>
+      </nav>
+      <a class="btn btn--primary btn--block" href={`${homeHref}#contact`} data-mobile-link>
+        {copy.nav.cta}
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  function initMobileHeader(): void {
+    const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const drawer = document.getElementById('mobile-nav');
+    if (!toggle || !drawer) return;
+
+    const setExpanded = (expanded: boolean): void => {
+      toggle.setAttribute('aria-expanded', String(expanded));
+      const nextLabel = expanded
+        ? toggle.dataset.labelClose ?? 'Close menu'
+        : toggle.dataset.labelOpen ?? 'Open menu';
+      toggle.setAttribute('aria-label', nextLabel);
+      drawer.hidden = !expanded;
+    };
+
+    toggle.addEventListener('click', () => {
+      const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+      setExpanded(!isOpen);
+    });
+
+    drawer.querySelectorAll<HTMLAnchorElement>('[data-mobile-link]').forEach((link) => {
+      link.addEventListener('click', () => setExpanded(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !drawer.hidden) {
+        setExpanded(false);
+        toggle.focus();
+      }
+    });
+  }
+
+  initMobileHeader();
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(250, 248, 245, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.5rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.72rem;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 10px;
+    background: var(--ink-primary);
+    color: var(--bg-page);
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: -0.03em;
+    border: 2px solid var(--accent);
+  }
+
+  .brand__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .brand__name {
+    font-weight: 800;
+    font-size: 0.96rem;
+    color: var(--ink-primary);
+  }
+
+  .brand__tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .desktop-nav {
+    display: none;
+    align-items: center;
+    gap: 1.35rem;
+  }
+
+  .nav-link {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .nav-link:hover {
+    color: var(--accent);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    padding: 0.2rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .lang-switch__link {
+    padding: 0.28rem 0.65rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--ink-secondary);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .lang-switch__link.is-active {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .menu-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.45rem;
+    height: 2.45rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    cursor: pointer;
+  }
+
+  .menu-btn__bars {
+    display: grid;
+    gap: 4px;
+    width: 18px;
+  }
+
+  .menu-btn__bars span {
+    display: block;
+    height: 2px;
+    background: var(--ink-primary);
+    border-radius: 2px;
+  }
+
+  .mobile-drawer {
+    border-top: 1px solid var(--border);
+    background: var(--bg-surface);
+    padding-block: 1.1rem 1.4rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .mobile-drawer__inner {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .mobile-nav {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .mobile-nav__link {
+    padding: 0.65rem 0.4rem;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-primary);
+  }
+
+  @media (min-width: 960px) {
+    .desktop-nav {
+      display: flex;
+    }
+
+    .header-cta {
+      display: inline-flex;
+    }
+
+    .menu-btn,
+    .mobile-drawer {
+      display: none !important;
+    }
+  }
+</style>

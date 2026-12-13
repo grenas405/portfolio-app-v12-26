@@ -1,0 +1,431 @@
+---
+import { getCopy, type Locale } from '@i18n/index';
+import { projects } from '@data/projects';
+import { assertSafeHref } from '@lib/safeUrl';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+const initialProject = projects[0];
+---
+
+<section class="hero" id="top">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="tag hero-badge">{copy.hero.badge}</p>
+
+      <div class="hero-intro">
+        <img
+          class="hero-avatar"
+          src="/img/pedro.webp"
+          alt="Pedro M. Dominguez"
+          width="54"
+          height="54"
+          decoding="async"
+          fetchpriority="high"
+        />
+        <div>
+          <p class="hero-hello">{copy.hero.hello}</p>
+          <p class="hero-role">{copy.hero.role}</p>
+        </div>
+      </div>
+
+      <h1 class="hero-title">{copy.hero.title}</h1>
+      <p class="lead hero-lead">{copy.hero.lead}</p>
+
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="#contact">{copy.hero.ctaPrimary}</a>
+        <a class="btn btn--secondary" href="#work">{copy.hero.ctaSecondary}</a>
+      </div>
+
+      <ul class="hero-facts">
+        {copy.hero.facts.map((fact) => (
+          <li class="hero-fact">
+            <strong>{fact.title}</strong>
+            <span>{fact.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="hero-showcase" data-hero-showcase>
+      <div class="showcase-card">
+        <div class="showcase-top">
+          <span class="live-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            {copy.hero.showcaseLive}
+          </span>
+          <a
+            class="showcase-visit"
+            href={assertSafeHref(initialProject.url)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-showcase-link
+          >
+            <span data-showcase-domain>{initialProject.domain}</span> ↗
+          </a>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="phone-viewport">
+            {projects.map((project, index) => (
+              <div
+                class:list={['phone-slide', { 'is-active': index === 0 }]}
+                data-showcase-slide={project.id}
+                data-name={project.name}
+                data-domain={project.domain}
+                data-url={assertSafeHref(project.url)}
+                data-category={project.category[locale]}
+                hidden={index !== 0}
+              >
+                <img
+                  src={project.cardImage}
+                  alt={project.name}
+                  width="480"
+                  height="891"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="showcase-meta">
+          <p class="showcase-name" data-showcase-name>{initialProject.name}</p>
+          <p class="showcase-cat" data-showcase-category>{initialProject.category[locale]}</p>
+        </div>
+
+        <div class="showcase-tabs" role="group" aria-label={copy.hero.showcaseControls}>
+          {projects.map((project, index) => (
+            <button
+              type="button"
+              class:list={['showcase-tab', { 'is-active': index === 0 }]}
+              data-showcase-select={project.id}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              {project.name.split(' ')[0]}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initHeroShowcase(): void {
+    const root = document.querySelector<HTMLElement>('[data-hero-showcase]');
+    if (!root) return;
+
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-showcase-slide]'));
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-showcase-select]'));
+    const nameEl = root.querySelector<HTMLElement>('[data-showcase-name]');
+    const catEl = root.querySelector<HTMLElement>('[data-showcase-category]');
+    const domainEl = root.querySelector<HTMLElement>('[data-showcase-domain]');
+    const linkEl = root.querySelector<HTMLAnchorElement>('[data-showcase-link]');
+
+    if (slides.length === 0) return;
+
+    let currentIndex = 0;
+
+    const showSlide = (index: number): void => {
+      currentIndex = index;
+      const activeSlide = slides[index];
+      if (!activeSlide) return;
+
+      const activeId = activeSlide.dataset.showcaseSlide ?? '';
+
+      slides.forEach((slide, i) => {
+        const isCurrent = i === index;
+        slide.hidden = !isCurrent;
+        slide.classList.toggle('is-active', isCurrent);
+      });
+
+      buttons.forEach((btn) => {
+        const isCurrent = btn.dataset.showcaseSelect === activeId;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.setAttribute('aria-pressed', String(isCurrent));
+      });
+
+      if (nameEl) nameEl.textContent = activeSlide.dataset.name ?? '';
+      if (catEl) catEl.textContent = activeSlide.dataset.category ?? '';
+      if (domainEl) domainEl.textContent = activeSlide.dataset.domain ?? '';
+      if (linkEl && activeSlide.dataset.url) {
+        linkEl.href = activeSlide.dataset.url;
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.showcaseSelect;
+        const idx = slides.findIndex((s) => s.dataset.showcaseSlide === id);
+        if (idx >= 0) showSlide(idx);
+      });
+    });
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion) {
+      let paused = false;
+      root.addEventListener('mouseenter', () => {
+        paused = true;
+      });
+      root.addEventListener('mouseleave', () => {
+        paused = false;
+      });
+      root.addEventListener('focusin', () => {
+        paused = true;
+      });
+      root.addEventListener('focusout', () => {
+        paused = false;
+      });
+
+      window.setInterval(() => {
+        if (!paused) {
+          showSlide((currentIndex + 1) % slides.length);
+        }
+      }, 5500);
+    }
+  }
+
+  initHeroShowcase();
+</script>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 5.5vw, 4.75rem) clamp(3rem, 6vw, 5rem);
+    background:
+      radial-gradient(circle at 88% 12%, rgba(194, 89, 26, 0.08), transparent 42%),
+      radial-gradient(circle at 10% 80%, rgba(29, 78, 216, 0.05), transparent 44%),
+      var(--bg-page);
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: clamp(2.2rem, 5vw, 3.8rem);
+    align-items: center;
+  }
+
+  .hero-badge {
+    margin-bottom: 1.2rem;
+  }
+
+  .hero-intro {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .hero-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--bg-surface);
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+
+  .hero-hello {
+    font-weight: 800;
+    font-size: 0.98rem;
+    color: var(--ink-primary);
+  }
+
+  .hero-role {
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+  }
+
+  .hero-title {
+    max-width: 18ch;
+  }
+
+  .hero-lead {
+    max-width: 56ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.65rem;
+  }
+
+  .hero-facts {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.85rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-fact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .hero-fact strong {
+    font-size: 0.9rem;
+    color: var(--ink-primary);
+  }
+
+  .hero-fact span {
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    line-height: 1.45;
+  }
+
+  /* Phone Showcase Card */
+  .showcase-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-lg);
+    max-width: 400px;
+    margin-inline: auto;
+  }
+
+  .showcase-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--success);
+    background: var(--success-soft);
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  .showcase-visit {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--trust);
+    text-decoration: none;
+  }
+
+  .showcase-visit:hover {
+    text-decoration: underline;
+  }
+
+  .phone-frame {
+    position: relative;
+    width: min(252px, 100%);
+    margin-inline: auto;
+    padding: 10px;
+    border-radius: 30px;
+    background: var(--ink-primary);
+    box-shadow: var(--shadow-md);
+  }
+
+  .phone-notch {
+    width: 72px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--ink-primary);
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+
+  .phone-viewport {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #0f172a;
+  }
+
+  .phone-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .showcase-meta {
+    text-align: center;
+    margin-top: 1rem;
+  }
+
+  .showcase-name {
+    font-weight: 800;
+    font-size: 0.98rem;
+    color: var(--ink-primary);
+  }
+
+  .showcase-cat {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-top: 0.1rem;
+  }
+
+  .showcase-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+    margin-top: 0.95rem;
+    padding: 0.28rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .showcase-tab {
+    border: 0;
+    background: transparent;
+    padding: 0.45rem 0.4rem;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .showcase-tab.is-active {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-xs);
+  }
+
+  @media (min-width: 920px) {
+    .hero-grid {
+      grid-template-columns: 1.2fr 0.85fr;
+    }
+
+    .showcase-card {
+      margin-inline: 0 0;
+      margin-left: auto;
+    }
+  }
+</style>

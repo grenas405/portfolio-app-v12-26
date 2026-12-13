@@ -1,0 +1,159 @@
+---
+import { getCopy, type Locale } from '@i18n/index';
+import { serviceTiers } from '@data/services';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+---
+
+<section class="section" id="services">
+  <div class="container">
+    <header class="section__head">
+      <p class="eyebrow">{copy.services.eyebrow}</p>
+      <h2>{copy.services.title}</h2>
+      <p class="lead">{copy.services.lead}</p>
+    </header>
+
+    <div class="services-grid">
+      {serviceTiers.map((tier) => (
+        <article class:list={['card service-card', { 'service-card--featured': tier.featured }]}>
+          <div class="service-card__top">
+            <span class:list={['tag', { 'tag--trust': !tier.featured }]}>{tier.badge[locale]}</span>
+            <span class="service-price">{tier.priceRange[locale]}</span>
+          </div>
+          <h3>{tier.title[locale]}</h3>
+          <p class="service-summary">{tier.summary[locale]}</p>
+          <ul class="service-list">
+            {tier.features[locale].map((feature) => (
+              <li>
+                <span class="bullet-dot" aria-hidden="true"></span>
+                <span>{feature}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+
+    <div class="care-banner">
+      <div class="care-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" />
+          <path d="M9 12l2 2 4-4" />
+        </svg>
+      </div>
+      <div>
+        <h3>{copy.services.careTitle}</h3>
+        <p>{copy.services.careText}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.35rem;
+  }
+
+  .service-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  .service-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .service-card--featured {
+    border-color: var(--accent-border);
+    box-shadow: 0 10px 28px rgba(194, 89, 26, 0.08);
+  }
+
+  .service-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .service-price {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .service-summary {
+    font-size: 0.94rem;
+    color: var(--ink-secondary);
+  }
+
+  .service-list {
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .service-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .bullet-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 0.5rem;
+  }
+
+  .care-banner {
+    margin-top: 1.6rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .care-icon {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .care-banner h3 {
+    font-size: 1.02rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .care-banner p {
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+</style>
