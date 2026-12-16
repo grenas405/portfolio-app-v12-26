@@ -1,12 +1,14 @@
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
+import react from '@astrojs/react';
 
 export default defineConfig({
   site: 'https://pedromdominguez.dev',
   output: 'static',
   adapter: cloudflare(),
+  integrations: [react()],
   build: {
-    // Emit external /_astro/*.css so CSP can forbid 'unsafe-inline' styles too.
+    // Emit external /_astro/*.css so CSP style-src-elem can forbid inline <style> tags.
     inlineStylesheets: 'never',
   },
   vite: {
